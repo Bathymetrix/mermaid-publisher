@@ -19,6 +19,11 @@ selects `waveform` rows and uses `derived_time` for matching, with `gps`
 `measured_time` bounding both time columns. The export leaves SAC elevation
 undefined.
 
+For crossing rows, `derived_time` is the epoch of the position anchor used by
+Automaid. When the close-fix fallback applies, it equals the retained GPS fix
+time and can differ from the pressure-interpolated threshold-crossing time.
+See the [producer’s scientific source rules](../../../automaid/docs/geocsv.md#scientific-source-rules).
+
 Package version, payload schema, report schema and literal snapshot identity
 are independent. Reports use schema 6 and `recording_rows`. They bind exact
 inputs, validation code and dependencies. A report for another inventory or
