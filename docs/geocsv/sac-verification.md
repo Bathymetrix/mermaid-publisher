@@ -1,7 +1,7 @@
 # SAC export verification
 
 The consumer owns association and station projection. The publisher verifies
-the final waveform and scratch SAC export using consumer >= 0.30.0 and
+the final waveform and scratch SAC export using consumer >= 0.31.0 and
 ObsPy writing. Rc2 waveform `derived_time` is already corrected. Rc2 leaves
 SAC elevation undefined. Known blank location retains its two source spaces.
 
@@ -35,7 +35,7 @@ bounds, declared units and missing-pressure rules. Calibration values that
 collide with SAC undefined after float32 conversion still raise. Counts have
 no tolerance. Anchor source count may differ from the loaded waveform count.
 
-Verify the available geographic fields and the required rc2 elevation absence
+Verify the available geographic fields and the required rc3 elevation absence
 against attached source evidence and verify the ObsPy scale/calib mapping.
 These comparisons never repair a header or perform association. Scratch
 exports use ObsPy on a copy, with float64 accumulation over the float32-stored

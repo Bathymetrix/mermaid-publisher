@@ -31,7 +31,7 @@ class Diffs(unittest.TestCase):
         before = (HEADER + 'a,"b\nc"\n').encode()
         self.assertEqual(len(source_rows(before)), 1)
         with self.assertRaisesRegex(ValueError, 'comparison source requires'):
-            data_diff(before, before.replace(b'MERMAID GeoCSV v1.0.0-rc2', b'unknown schema'))
+            data_diff(before, before.replace(b'MERMAID GeoCSV v1.0.0-rc3', b'unknown schema'))
 
     def test_reports_enforce_overrides_and_bind_previous_snapshot(self):
         import hashlib
@@ -63,7 +63,7 @@ class Diffs(unittest.TestCase):
             files = {name: path.read_bytes() for name, path in paths}
             self.assertIn(b'geocsv_line_number,mseed_filename(s)\n11,a.mseed,b.mseed\n', files['P0006.mapping.csv'])
             self.assertEqual(json.loads(files['comparison.json'])['previous_release_id'], previous_id)
-            objects['P0006.geocsv'] = previous.replace(b'MERMAID GeoCSV v1.0.0-rc2', b'unknown schema')
+            objects['P0006.geocsv'] = previous.replace(b'MERMAID GeoCSV v1.0.0-rc3', b'unknown schema')
             objects['manifest.json'] = json_bytes(manifest(previous_id, objects['P0006.geocsv']))
             with self.assertRaisesRegex(ValueError, 'comparison source requires'):
                 publication_reports(candidate, report, Store(), 'geocsv/testing', previous_id,

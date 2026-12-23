@@ -34,7 +34,7 @@ class SACVerification(unittest.TestCase):
         location = "" if empty_location else "00"
         source_location = '"  "' if empty_location else location
         content = (HEADER +
-            f"waveform,,{start},MH,SYN01,{source_location},BDH,Q,,,12,-150,10000,,20,4,,0\n"
+            f"waveform,,{start},MH,SYN01,{source_location},BDH,Q,,,,,12,-150,10000,,20,4,,0,synthetic.MER\n"
         ).encode()
         trace = Trace(np.array([0, 1, -10, 16777217], dtype=np.int32), header={
             "network": "MH", "station": "SYN01", "location": location, "channel": "BDH",

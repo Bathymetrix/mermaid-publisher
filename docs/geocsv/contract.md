@@ -9,8 +9,8 @@ read-only hosting. See [workflow](workflow.md) and [SAC verification](sac-verifi
 
 ## Payload and software requirements
 
-Require Python >= 3.11 and consumer >= 0.30.0. Creation and inspection require
-dataset-first GeoCSV 2.0, the MERMAID 1.0.0-rc2 schema and
+Require Python >= 3.11 and consumer >= 0.31.0. Creation and inspection require
+dataset-first GeoCSV 2.0, the MERMAID 1.0.0-rc3 schema and
 a six-digit UTC `created` value after header padding removal,
 including recordless sources. Repeated schema declarations and comments after
 the column header raise; quoted multiline continuations remain CSV data.
@@ -290,11 +290,13 @@ to bracket every row of each nonempty dataset, with inclusive bounds and no
 time tolerance. Missing GPS or an out-of-span row blocks publication. This is
 a publication policy, not a consumer parsing or interpolation rule.
 
-Snapshot diffs compare exact rc2 CSV records. Data edits and deletions
+Snapshot diffs compare exact rc3 CSV records. The first rc3 publication uses
+`--initial-baseline` to establish its comparison baseline while preserving
+prior snapshots and conditionally activating latest. Data edits and deletions
 require explicit review. The producer version is in a header comment.
 
 ## Testing payload
 
-Automaid 4.11.2 emits `MERMAID GeoCSV v1.0.0-rc2`. Consumer 0.30.0
-reads this layout and publisher 0.9.0 validates it with report schema 6.
+Automaid 4.12.0 emits `MERMAID GeoCSV v1.0.0-rc3`. Consumer 0.31.0
+reads this layout and publisher 0.10.0 validates it with report schema 6.
 Use a fresh candidate and report for the completed rebuild.

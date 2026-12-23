@@ -1,7 +1,7 @@
 # Publication evidence and snapshot changes
 
-Publisher >= 0.9.0 requires consumer >= 0.30.0 and validation report schema 6
-for dataset-first payloads in the MERMAID rc2 schema. Historical evidence
+Publisher >= 0.10.0 requires consumer >= 0.31.0 and validation report schema 6
+for dataset-first payloads in the MERMAID rc3 schema. Historical evidence
 is immutable. Every candidate requires matching fresh acceptance; acceptance
 does not authorize uploads or production.
 
@@ -71,5 +71,5 @@ Publication reads the current testing latest once, verifies its manifest and
 payload hashes, and binds the comparison to that exact predecessor. Edits and
 deletions fail by default; --allow-metadata-changes explicitly allows them.
 `--allow-metadata-changes` permits reviewed row edits, deletions, or reordering
-in a comparison between rc2 snapshots. The initial publication has no
+in a comparison between rc3 snapshots. The initial rc3 comparison has no
 predecessor. Header comments are outside the scientific row diff.

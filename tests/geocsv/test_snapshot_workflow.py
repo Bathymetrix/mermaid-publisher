@@ -28,7 +28,7 @@ def geocsv(instrument="P0006", created=RELEASE, note=""):
     header = HEADER.replace("2026-10-29T00:00:00.000000Z", created)
     header = header.replace("type,measured_time", note + "type,measured_time")
     return (header +
-            f"gps,2020-01-01T00:00:00.000000Z,,MH,{instrument},,,,12,-150,,,,,,,,\n").encode()
+            f"gps,2020-01-01T00:00:00.000000Z,,MH,{instrument},,,,12,-150,,,,,,,,,,,synthetic.LOG\n").encode()
 
 
 
@@ -92,10 +92,11 @@ class Snapshots(unittest.TestCase):
             self.create()
 
     def test_creation_requires_schema_declaration_including_recordless_sources(self):
-        schema = b"# schema: MERMAID GeoCSV v1.0.0-rc2\n"
+        schema = b"# schema: MERMAID GeoCSV v1.0.0-rc3\n"
         for content in (geocsv(), HEADER.encode()):
             for invalid in (content.replace(schema, b""),
                             content.replace(schema, b"# schema: unrecognized format\n"),
+                            content.replace(schema, b"# schema: MERMAID GeoCSV v1.0.0-rc2\n"),
                             content.replace(schema, schema + schema),
                             b"#description: misplaced schema\n" + content):
                 with self.subTest(content=invalid), self.assertRaisesRegex(ValueError, "schema"):
@@ -120,7 +121,7 @@ class Snapshots(unittest.TestCase):
     def test_candidate_schema_rechecked_even_with_matching_hash(self):
         candidate = self.create()
         payload = candidate / "P0006.geocsv"
-        payload.write_bytes(payload.read_bytes().replace(b"schema: MERMAID GeoCSV v1.0.0-rc2", b"schema: unrecognized format"))
+        payload.write_bytes(payload.read_bytes().replace(b"schema: MERMAID GeoCSV v1.0.0-rc3", b"schema: unrecognized format"))
         manifest = json.loads((candidate / "manifest.json").read_bytes())
         size, checksum = fingerprint(payload)
         manifest["files"][0].update(size_bytes=size, sha256=checksum)
@@ -293,7 +294,7 @@ class Publication(unittest.TestCase):
         self.store = MemoryStore()
         manifest_bytes = (self.candidate / "manifest.json").read_bytes()
         result = SimpleNamespace(provenance=SimpleNamespace(instrument_id="P0006", manifest=manifest_bytes))
-        self.client = SimpleNamespace(geocsv=SimpleNamespace(__version__="0.30.0", fetch=lambda **kwargs: [result]))
+        self.client = SimpleNamespace(geocsv=SimpleNamespace(__version__="0.31.0", fetch=lambda **kwargs: [result]))
         self.patches = [patch.object(publisher, "verify_https"),
                         patch.dict(sys.modules, {"mermaid": self.client})]
         self.https = self.patches[0].start()
@@ -301,8 +302,35 @@ class Publication(unittest.TestCase):
         for item in self.patches:
             self.addCleanup(item.stop)
 
-    def transfer(self):
-        publisher._transfer_and_verify(self.candidate, self.report, self.store, "https://example.test/geocsv/testing/", object_prefix="geocsv/testing")
+    def transfer(self, **kwargs):
+        publisher._transfer_and_verify(self.candidate, self.report, self.store, "https://example.test/geocsv/testing/", object_prefix="geocsv/testing", **kwargs)
+
+    def test_initial_baseline_preserves_predecessor_and_selects_latest_last(self):
+        previous = "2026-10-28T00:00:00.000000Z"
+        previous_component = previous.replace(":", "-")
+        latest = "geocsv/testing/latest.json"
+        previous_prefix = f"geocsv/testing/releases/{previous_component}/"
+        self.store.data[latest] = json_bytes({
+            "release_id": previous, "testing_only": True,
+            "manifest": f"releases/{previous_component}/manifest.json",
+        })
+        historical = {previous_prefix + "P0006.geocsv": b"# schema: MERMAID GeoCSV v1.0.0-rc2\n"}
+        self.store.data.update(historical)
+        self.store.fail_on = f"geocsv/testing/releases/{COMPONENT}/P0006.geocsv"
+        old_latest = self.store.data[latest]
+        with self.assertRaisesRegex(OSError, "interrupted upload"):
+            self.transfer(initial_baseline=True)
+        self.assertEqual(self.store.data[latest], old_latest)
+        self.store.fail_on = None
+        self.transfer(initial_baseline=True)
+        self.assertEqual(self.store.writes[-1], latest)
+        self.assertEqual(json.loads(self.store.data[latest])["release_id"], RELEASE)
+        comparison = self.store.data[f"geocsv/testing/releases/{COMPONENT}/comparison.json"]
+        self.assertIsNone(json.loads(comparison)["previous_release_id"])
+        for key, content in historical.items():
+            self.assertEqual(self.store.data[key], content)
+        self.transfer()  # The selected snapshot reuses its original comparison.
+
 
     def test_gate_never_accepts_synthetic_pass_or_missing_report(self):
         for report in (None, self.report):
@@ -312,7 +340,7 @@ class Publication(unittest.TestCase):
 
     def test_old_fetch_consumer_stops_before_remote_writes(self):
         self.client.geocsv.__version__ = "0.0.0"
-        with self.assertRaisesRegex(ValueError, ">= 0.30.0"):
+        with self.assertRaisesRegex(ValueError, ">= 0.31.0"):
             self.transfer()
         self.assertEqual(self.store.writes, [])
 

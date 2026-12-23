@@ -61,9 +61,9 @@ class ArchiveValidation(unittest.TestCase):
         reference.write(str(self.sac))
         self.geo = self.serial / "geo_DET_REQ.csv"
         self.geo.write_text(HEADER +
-            "waveform,,2020-01-01T00:00:00.000000Z,MH,P0006,00,BDH,Q,,,12.345678,-150.123456,10000,,20,4,,0\n" +
-            "gps,2019-12-31T00:00:00.000000Z,,MH,P0006,,,,12,-150,,,,,,,,\n" +
-            "gps,2020-01-02T00:00:00.000000Z,,MH,P0006,,,,12,-150,,,,,,,,\n")
+            "waveform,,2020-01-01T00:00:00.000000Z,MH,P0006,00,BDH,Q,,,,,12.345678,-150.123456,10000,,20,4,,0,synthetic.MER\n" +
+            "gps,2019-12-31T00:00:00.000000Z,,MH,P0006,,,,12,-150,,,,,,,,,,,synthetic.LOG\n" +
+            "gps,2020-01-02T00:00:00.000000Z,,MH,P0006,,,,12,-150,,,,,,,,,,,synthetic.LOG\n")
         self.inventory = self.root / "instruments.csv"
         self.inventory.write_text("instrument_serial,instrument_id\nserial,P0006\n")
         self.work = self.root / "publication"
@@ -87,7 +87,7 @@ class ArchiveValidation(unittest.TestCase):
         self.assertFalse(list(self.report_path.parent.glob("sac-exports-*")))
         self.assertNotIn(str(self.root), self.report_path.read_text())
 
-    def test_rc2_snapshot_validates_source_times_and_undefined_export_elevation(self):
+    def test_rc3_snapshot_validates_source_times_and_undefined_export_elevation(self):
         report = self.validate()
         self.assertEqual(report["status"], "passed", report["failures"])
         self.assertEqual(report["instruments"][0]["coverage"][0]["source_index"], 0)
@@ -250,7 +250,7 @@ class ArchiveValidation(unittest.TestCase):
             require_acceptance(self.candidate, self.report_path, self.source)
 
     def test_req_missing_pressure_remains_undefined(self):
-        self.geo.write_text(self.geo.read_text().replace(",Q,,,12.345678,-150.123456,10000,", ",D,,,12.345678,-150.123456,,"))
+        self.geo.write_text(self.geo.read_text().replace(",Q,,,,,12.345678,-150.123456,10000,", ",D,,,,,12.345678,-150.123456,,"))
         reference = SACTrace.read(str(self.sac))
         reference.stdp = None
         reference.write(str(self.sac))

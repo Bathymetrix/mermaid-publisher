@@ -36,7 +36,7 @@ storage and round trips. See the
 ## Sources and archive
 
 Creation and candidate inspection require first-line `# dataset: GeoCSV 2.0`,
-the MERMAID 1.0.0-rc2 `schema` declaration and a literal six-digit
+the MERMAID 1.0.0-rc3 `schema` declaration and a literal six-digit
 UTC `created` declaration, including recordless sources. Duplicate schema
 declarations and comments after the column header raise; quoted multiline
 values remain data.
@@ -98,10 +98,10 @@ under the same ID raises. Do not edit frozen manifests or historical reports.
 
 ### Local validation without publication
 
-For rc2, start after the automaid 4.11.2 processed rebuild finishes. Check
-that all included GeoCSV files declare `1.0.0-rc2` and share one creation
+The rc3 rebuild uses automaid 4.12.0. Check
+that all included GeoCSV files declare `1.0.0-rc3` and share one creation
 timestamp. Use the MiniSEED/SAC pairs from that same rebuild, including the
-revised MDH location codes. The publisher requires consumer 0.30.0 and
+the original source filenames. The publisher requires consumer 0.31.0 and
 generates report schema 6.
 
 Use an ordinary temporary workspace for a full-corpus check. Supply the
@@ -146,7 +146,7 @@ is immutable. Unknown or duplicate IDs raise. Recordless sources in scope
 are excluded and inventoried. Supply `--previous-manifest` after first publication
 to detect unexpectedly missing instruments. Pause upstream processing first.
 
-Create, validate and publish use the same frozen manifest. The initial testing publication requires a collection with no selected baseline. Subsequent comparisons use the selected rc2 snapshot. Publishing has no
+Create, validate and publish use the same frozen manifest. For the first rc3 testing publication, omit `--previous-manifest` during creation and use `--initial-baseline` during publication. This records all rc3 rows as additions with a null comparison predecessor, retains prior immutable snapshots, and selects latest only after verification. Subsequent comparisons use the selected rc3 snapshot and omit `--initial-baseline`. Publishing has no
 instrument-selection switch. Omit `--instruments` at creation for the complete
 corpus; use an explicit selection only for an authorized subset. Every frozen
 inventory needs its own matching report. The archive retains that candidate's
@@ -191,7 +191,7 @@ from any alternative endpoint; changing a hostname alone does not establish that
 
 An existing published candidate can be revalidated locally without recreating
 it or changing its hosted evidence. Inspect the actual consumer revision and
-public imports, verify dataset-first rc2 support and the freshly installed consumer
+public imports, verify dataset-first rc3 support and the freshly installed consumer
 before running validation. Retain previous reports unchanged: the acceptance
 gate rejects reports whose software fingerprints differ from the current
 installation, even when the package version is unchanged.

@@ -52,11 +52,11 @@ def fingerprint(path):
     return size, checksum.hexdigest()
 
 
-PAYLOAD_SCHEMA = "MERMAID GeoCSV v1.0.0-rc2"
+PAYLOAD_SCHEMA = "MERMAID GeoCSV v1.0.0-rc3"
 
 
 def inspect_source_geocsv(path, instrument_id):
-    """Require rc2 identity; leave full parsing to the consumer validator."""
+    """Require rc3 identity; leave full parsing to the consumer validator."""
     created = []
     schema_seen = False
     station_index = None

@@ -19,8 +19,8 @@ python -B -m unittest discover -s tests -v
 ```
 
 Activate `.venv` in each new shell session before running publisher commands.
-Python >= 3.11 and mermaid-geocsv >= 0.30.0 are required. Python 3.12 is
-the documented full-suite setup. The workflow uses dataset-first MERMAID GeoCSV 1.0.0-rc2. Repository version
+Python >= 3.11 and mermaid-geocsv >= 0.31.0 are required. Python 3.12 is
+the documented full-suite setup. The workflow uses dataset-first MERMAID GeoCSV 1.0.0-rc3. Repository version
 authority is `version`. Schema 6 reports bind the installed software and exact
 code hashes.
 
