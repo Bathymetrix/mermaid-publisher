@@ -209,7 +209,7 @@ existing reports and snapshots remain immutable.
 Automaid v4.9.2 collects measurements from Init and IcCycle, but excludes their
 Recording and crossing rows. Normal output uses the explicit deployment window
 and retained GPS span; excluded formatted rows are local audit evidence in
-`outside_filterDate_gps.geocsv` and are not published.
+`outside_filterDate_gps.csv` and are not published.
 This aligns derived output with publisher 0.6.1 waveform scope.
 
 Validation and acceptance recompute GPS time bounds from each parsed dataset.

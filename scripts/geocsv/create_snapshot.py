@@ -86,7 +86,7 @@ def create_snapshot(source_root, workspace, inventory_path, previous_manifest=No
                 if clash.is_symlink():
                     raise ValueError('producer clash report cannot be a symlink')
                 shutil.copyfile(clash, candidate / f"{instrument}.clash.json")
-            target = candidate / f"{instrument}.geocsv"
+            target = candidate / f"{instrument}.csv"
             with source.open("rb") as reader, target.open("xb") as writer:
                 shutil.copyfileobj(reader, writer, length=1024 * 1024)
             after = source.stat()
@@ -117,6 +117,7 @@ def create_snapshot(source_root, workspace, inventory_path, previous_manifest=No
         provenance_payload = json_bytes(provenance)
         (candidate / "source_provenance.json").write_bytes(provenance_payload)
         manifest = {"release_id": release, "testing_only": True, "files": entries}
+        check_manifest(manifest)
         payload = json_bytes(manifest)
         (candidate / "manifest.json").write_bytes(payload)
         collection = workspace / "testing" if manifest["testing_only"] else workspace

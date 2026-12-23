@@ -157,7 +157,7 @@ class ArchiveValidation(unittest.TestCase):
         with self.assertRaisesRegex(AcceptanceError, "fingerprints"):
             require_acceptance(self.candidate, self.report_path, self.source)
         self.mseed.write_bytes(content)
-        candidate_file = self.candidate / "P0006.geocsv"
+        candidate_file = self.candidate / "P0006.csv"
         candidate_file.write_bytes(candidate_file.read_bytes() + b"#comment edit\n")
         with self.assertRaises(ValueError):
             require_acceptance(self.candidate, self.report_path, self.source)
@@ -229,7 +229,7 @@ class ArchiveValidation(unittest.TestCase):
         (empty / "geo_DET_REQ.csv").write_text(HEADER)
         self.inventory.write_text(self.inventory.read_text() + "empty,R0060\n")
         self.candidate = create_snapshot(self.source, self.root / "empty-work", self.inventory)
-        self.assertFalse((self.candidate / "R0060.geocsv").exists())
+        self.assertFalse((self.candidate / "R0060.csv").exists())
         local = self.candidate.parent.parent / "staging" / self.candidate.name / "inventory.json"
         sidecar = json.loads(local.read_text())
         self.assertEqual(next(item for item in sidecar["instruments"] if item["instrument_id"] == "R0060")["reason"], "no data records")

@@ -14,7 +14,7 @@ dataset-first GeoCSV 2.0, the MERMAID 1.0.0-rc3 schema and
 a six-digit UTC `created` value after header padding removal,
 including recordless sources. Repeated schema declarations and comments after
 the column header raise; quoted multiline continuations remain CSV data.
-Full parsing and scientific association belong to the consumer. Rc2 coverage
+Full parsing and scientific association belong to the consumer. Rc3 coverage
 selects `waveform` rows and uses `derived_time` for matching, with `gps`
 `measured_time` bounding both time columns. The export leaves SAC elevation
 undefined.
@@ -58,9 +58,9 @@ The same relative download agreement applies within a chosen collection:
 latest.json
 latest
 latest/
-latest/<instrument_id>.geocsv
+latest/<instrument_id>.csv
 releases/<release-component>/manifest.json
-releases/<release-component>/<instrument_id>.geocsv
+releases/<release-component>/<instrument_id>.csv
 releases/<release-component>/validation.json
 releases/<release-component>/MERMAID.geocsv.tar.gz
 ```
@@ -130,10 +130,16 @@ The immutable manifest requires `release_id`, boolean `testing_only`, and a
 | `sha256` | Lowercase 64-hex SHA-256 of those exact bytes, including comments |
 | `provenance` | Descriptive object; never interpreted as filesystem instructions |
 
-Scientific filenames are `{instrument_id}.geocsv`. Publisher staging accepts IDs
-starting with an ASCII letter/digit and otherwise containing only ASCII letters,
-digits, `.`, `_`, `-`. Filenames have the same character rule; `manifest.json` is
-reserved by the client. The creator uses a reviewed serial-to-ID mapping and
+Scientific filenames are `{instrument_id}.csv`. The current pre-production
+contract applies directly to all new candidates, comparisons and downloads.
+Superseded testing manifests are outside this contract. Changing a filename
+requires a new snapshot identity and fresh acceptance evidence. Testing archive
+listings omit snapshots with safe filenames using a superseded extension.
+Publisher staging accepts IDs starting with an ASCII letter/digit and otherwise
+containing only ASCII letters, digits, `.`, `_`, `-`. Filenames have the same
+character rule; `manifest.json` is reserved by the client. Payload filenames
+cannot collide with waveform mapping report filenames in the same snapshot.
+The creator uses a reviewed serial-to-ID mapping and
 requires all Station values to agree; it does not infer an ID from a serial.
 
 Instrument scope is frozen at creation. Without `--instruments`, every mapped
@@ -282,7 +288,7 @@ existing reports and snapshots remain immutable.
 Automaid v4.9.2 collects measurements from Init and IcCycle, but excludes their
 Recording and crossing rows. All normal GeoCSV rows fall within the explicit
 deployment window and the retained GPS span. Excluded formatted rows remain in
-the local `outside_filterDate_gps.geocsv` audit file; it is not a publication payload.
+the local `outside_filterDate_gps.csv` audit file; it is not a publication payload.
 This aligns derived output with publisher 0.6.1 waveform scope.
 
 Publication validation and acceptance independently require GPS measurements
@@ -290,13 +296,13 @@ to bracket every row of each nonempty dataset, with inclusive bounds and no
 time tolerance. Missing GPS or an out-of-span row blocks publication. This is
 a publication policy, not a consumer parsing or interpolation rule.
 
-Snapshot diffs compare exact rc3 CSV records. The first rc3 publication uses
-`--initial-baseline` to establish its comparison baseline while preserving
-prior snapshots and conditionally activating latest. Data edits and deletions
+Snapshot diffs compare exact rc3 CSV records. The first publication under the
+current `.csv` contract uses `--initial-baseline` to establish its comparison
+baseline while preserving prior snapshots and conditionally activating latest. Data edits and deletions
 require explicit review. The producer version is in a header comment.
 
 ## Testing payload
 
-Automaid 4.12.0 emits `MERMAID GeoCSV v1.0.0-rc3`. Consumer 0.31.0
-reads this layout and publisher 0.10.0 validates it with report schema 6.
+Automaid 4.12.1 emits `MERMAID GeoCSV v1.0.0-rc3`. Consumer 0.31.0
+reads this layout and publisher 0.11.0 validates it with report schema 6.
 Use a fresh candidate and report for the completed rebuild.

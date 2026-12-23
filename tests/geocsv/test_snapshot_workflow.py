@@ -68,12 +68,13 @@ class Snapshots(unittest.TestCase):
         self.assertEqual(len(consumer.read(source)[0]), 1)
         result = self.create()
         self.assertEqual(result.relative_to(self.workspace.resolve()), Path("testing/snapshots/2026-10-21T22-48-33.277000Z"))
-        self.assertEqual((result / "P0006.geocsv").read_bytes(), source)
+        self.assertEqual((result / "P0006.csv").read_bytes(), source)
         self.assertEqual(self.file.read_bytes(), source)
         manifest = (result / "manifest.json").read_bytes()
         self.assertEqual(self.create(), result)
         self.assertEqual((result / "manifest.json").read_bytes(), manifest)
         entry = verify_candidate(result)["files"][0]
+        self.assertEqual(entry["filename"], "P0006.csv")
         self.assertEqual(entry["provenance"]["source_path"], "452.020-P-06/geo_DET_REQ.csv")
         self.assertEqual(entry["sha256"], hashlib.sha256(source).hexdigest())
 
@@ -120,7 +121,7 @@ class Snapshots(unittest.TestCase):
 
     def test_candidate_schema_rechecked_even_with_matching_hash(self):
         candidate = self.create()
-        payload = candidate / "P0006.geocsv"
+        payload = candidate / "P0006.csv"
         payload.write_bytes(payload.read_bytes().replace(b"schema: MERMAID GeoCSV v1.0.0-rc3", b"schema: unrecognized format"))
         manifest = json.loads((candidate / "manifest.json").read_bytes())
         size, checksum = fingerprint(payload)
@@ -136,7 +137,7 @@ class Snapshots(unittest.TestCase):
         content = geocsv().replace(b",MH,", b',"MH\n# quoted continuation",')
         self.file.write_bytes(content)
         candidate = self.create()
-        self.assertEqual((candidate / "P0006.geocsv").read_bytes(), content)
+        self.assertEqual((candidate / "P0006.csv").read_bytes(), content)
 
     def add_instrument(self, created=RELEASE):
         (self.source / "second").mkdir()
@@ -148,8 +149,8 @@ class Snapshots(unittest.TestCase):
         self.file.write_bytes(geocsv(created=RELEASE.replace("21T", "22T"), note="#new: comment\n"))
         second = self.create(first / "manifest.json")
         self.assertNotEqual(first, second)
-        self.assertEqual((first / "P0006.geocsv").read_bytes().splitlines()[-1],
-                         (second / "P0006.geocsv").read_bytes().splitlines()[-1])
+        self.assertEqual((first / "P0006.csv").read_bytes().splitlines()[-1],
+                         (second / "P0006.csv").read_bytes().splitlines()[-1])
 
     def test_same_release_changed_comment_conflicts(self):
         first = self.create()
@@ -158,6 +159,35 @@ class Snapshots(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             self.create()
         self.assertEqual((first / "manifest.json").read_bytes(), frozen)
+
+    def test_superseded_snapshot_filename_is_rejected(self):
+        first = self.create()
+        manifest_path = first / "manifest.json"
+        legacy = verify_candidate(first)
+        legacy["files"][0]["filename"] = "P0006.geocsv"
+        (first / "P0006.csv").rename(first / "P0006.geocsv")
+        frozen = json_bytes(legacy)
+        manifest_path.write_bytes(frozen)
+        with self.assertRaisesRegex(ValueError, "invalid snapshot filename"):
+            verify_candidate(first)
+        with self.assertRaisesRegex(ValueError, "invalid snapshot filename"):
+            self.create()
+        self.file.write_bytes(geocsv(created=RELEASE.replace("21T", "22T")))
+        with self.assertRaisesRegex(ValueError, "invalid snapshot filename"):
+            self.create(manifest_path)
+        second = self.create()
+        self.assertEqual(verify_candidate(second)["files"][0]["filename"], "P0006.csv")
+        self.assertEqual(manifest_path.read_bytes(), frozen)
+        self.assertEqual((first / "P0006.geocsv").read_bytes(), geocsv())
+
+    def test_csv_payload_cannot_collide_with_another_instruments_mapping_report(self):
+        second = self.source / "second"
+        second.mkdir()
+        (second / "geo_DET_REQ.csv").write_bytes(geocsv("P0006.mapping"))
+        self.inventory.write_text(self.inventory.read_text() + "second,P0006.mapping\n")
+        with self.assertRaisesRegex(ValueError, "conflicts with a waveform mapping report"):
+            self.create()
+        self.assertFalse((self.workspace / "testing/snapshots").exists())
 
     def test_historical_layout_remains_readable_and_cannot_hide_identity_conflicts(self):
         from urllib.parse import quote
@@ -206,7 +236,7 @@ class Snapshots(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "inventory"):
             verify_candidate(candidate)
         (candidate / "unexpected").unlink()
-        (candidate / "P0006.geocsv").write_bytes(b"changed")
+        (candidate / "P0006.csv").write_bytes(b"changed")
         with self.assertRaisesRegex(ValueError, "bytes changed"):
             verify_candidate(candidate)
 
@@ -222,7 +252,7 @@ class Snapshots(unittest.TestCase):
         manifest = verify_candidate(candidate)
         self.assertEqual([entry["instrument_id"] for entry in manifest["files"]], ["P0006", "P0045"])
         self.assertEqual({path.name for path in candidate.iterdir()},
-                         {"P0006.geocsv", "P0045.geocsv", "manifest.json", "source_provenance.json"})
+                         {"P0006.csv", "P0045.csv", "manifest.json", "source_provenance.json"})
         staging = self.workspace / "testing/staging" / candidate.name / "inventory.json"
         value = json.loads(staging.read_bytes())
         self.assertEqual(value["schema_version"], 2)
@@ -316,7 +346,7 @@ class Publication(unittest.TestCase):
         })
         historical = {previous_prefix + "P0006.geocsv": b"# schema: MERMAID GeoCSV v1.0.0-rc2\n"}
         self.store.data.update(historical)
-        self.store.fail_on = f"geocsv/testing/releases/{COMPONENT}/P0006.geocsv"
+        self.store.fail_on = f"geocsv/testing/releases/{COMPONENT}/P0006.csv"
         old_latest = self.store.data[latest]
         with self.assertRaisesRegex(OSError, "interrupted upload"):
             self.transfer(initial_baseline=True)
@@ -390,7 +420,7 @@ class Publication(unittest.TestCase):
 
     def test_upload_order_exact_retry_and_latest_last(self):
         self.transfer()
-        self.assertTrue(self.store.writes[0].endswith("P0006.geocsv"))
+        self.assertTrue(self.store.writes[0].endswith("P0006.csv"))
         self.assertTrue(self.store.writes[1].endswith(publisher.BUNDLE_FILENAME))
         self.assertTrue(self.store.writes[2].endswith("manifest.json"))
         self.assertEqual(self.store.writes[-1], "geocsv/testing/latest.json")
@@ -435,7 +465,7 @@ class Publication(unittest.TestCase):
         self.assertEqual(self.store.writes, [])
 
     def test_unexpected_remote_inventory_rejected(self):
-        self.store.data[f"geocsv/testing/releases/{COMPONENT}/other.geocsv"] = b"different inventory"
+        self.store.data[f"geocsv/testing/releases/{COMPONENT}/other.csv"] = b"different inventory"
         with self.assertRaises(FileExistsError):
             self.transfer()
         self.assertEqual(self.store.writes, [])

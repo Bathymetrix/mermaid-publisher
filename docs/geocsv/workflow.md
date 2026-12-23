@@ -43,6 +43,11 @@ values remain data.
 Creation performs an identity preflight, not full payload validation: the
 consumer's parser and exhaustive scientific checks must pass before publication.
 
+Creation copies each `geo_DET_REQ.csv` verbatim to `<instrument_id>.csv`.
+A corrected filename requires a new `created` timestamp, candidate and
+validation report. Deploy and verify Worker support for `.csv` paths before
+publishing the first snapshot using them.
+
 `$MERMAID/processed` is canonical and protected. Never write to it. A source may
 be an ordinary directory. If it is inside a Git working tree, require a clean
 entire repository: no staged, unstaged or nonignored untracked changes. Record
@@ -60,7 +65,7 @@ directory in a dedicated persistent Git archive. The canonical archive is
 ```text
 geocsv/
   testing/
-    snapshots/{release component}/   GeoCSV, manifest.json, source_provenance.json
+    snapshots/{release component}/   <instrument_id>.csv, manifest.json, source_provenance.json
     staging/{release component}/     inventory.json, including recordless exclusions
     validation/{release component}/  exclusive, distinct report attempts
     bundles/{release component}/     MERMAID.geocsv.tar.gz
@@ -98,10 +103,10 @@ under the same ID raises. Do not edit frozen manifests or historical reports.
 
 ### Local validation without publication
 
-The rc3 rebuild uses automaid 4.12.0. Check
+The current rc3 writer is automaid 4.12.1. Check
 that all included GeoCSV files declare `1.0.0-rc3` and share one creation
 timestamp. Use the MiniSEED/SAC pairs from that same rebuild, including the
-the original source filenames. The publisher requires consumer 0.31.0 and
+original source filenames. The publisher requires consumer 0.31.0 and
 generates report schema 6.
 
 Use an ordinary temporary workspace for a full-corpus check. Supply the
@@ -143,10 +148,17 @@ one of these inputs is required. The reviewed CSV has exactly
 source serial must be accounted for even with an explicit selection; Station
 must agree for in-scope instruments. Selection happens only at creation and
 is immutable. Unknown or duplicate IDs raise. Recordless sources in scope
-are excluded and inventoried. Supply `--previous-manifest` after first publication
-to detect unexpectedly missing instruments. Pause upstream processing first.
+are excluded and inventoried. Supply `--previous-manifest` after the first
+publication under the current contract to detect unexpectedly missing
+instruments. Pause upstream processing first.
 
-Create, validate and publish use the same frozen manifest. For the first rc3 testing publication, omit `--previous-manifest` during creation and use `--initial-baseline` during publication. This records all rc3 rows as additions with a null comparison predecessor, retains prior immutable snapshots, and selects latest only after verification. Subsequent comparisons use the selected rc3 snapshot and omit `--initial-baseline`. Publishing has no
+Create, validate and publish use the same frozen manifest. For the first rc3
+testing publication with `.csv` filenames, omit `--previous-manifest` during
+creation and use `--initial-baseline` during publication. This records all rc3
+rows as additions with a null comparison predecessor, retains prior immutable
+snapshots, and selects latest only after verification. Subsequent comparisons
+use the selected snapshot under the current contract and omit
+`--initial-baseline`. Publishing has no
 instrument-selection switch. Omit `--instruments` at creation for the complete
 corpus; use an explicit selection only for an authorized subset. Every frozen
 inventory needs its own matching report. The archive retains that candidate's

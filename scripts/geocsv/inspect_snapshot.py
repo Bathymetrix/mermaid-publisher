@@ -130,7 +130,7 @@ def check_manifest(manifest):
     for entry in entries:
         instrument = check_instrument(entry.get("instrument_id"))
         filename = entry.get("filename")
-        if filename != f"{instrument}.geocsv":
+        if filename != f"{instrument}.csv":
             raise ValueError(f"invalid snapshot filename: {filename}")
         if instrument in instruments or filename in filenames:
             raise ValueError(f"duplicate instrument or filename: {instrument}")
@@ -142,6 +142,8 @@ def check_manifest(manifest):
             raise ValueError("invalid SHA-256")
         if not isinstance(entry.get("provenance"), dict):
             raise ValueError("missing provenance object")
+    if filenames.intersection(f"{instrument}.mapping.csv" for instrument in instruments):
+        raise ValueError("snapshot filename conflicts with a waveform mapping report")
     return entries
 
 

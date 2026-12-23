@@ -60,8 +60,9 @@ creation; validation and transfer cover that exact inventory.
   variables. The publisher does not read credential values from the JSON
   settings file. Keep credentials outside the software and publication archive.
 
-Publication also builds `MERMAID.geocsv.tar.gz` from the manifested instrument
-files. The bundle is served beside them, outside `manifest.files`; individual
+New snapshots use `<instrument_id>.csv` for the instrument files. Publication
+also builds `MERMAID.geocsv.tar.gz` from those manifested files. The bundle is
+served beside them, outside `manifest.files`; individual
 hashes and the scientific report are unchanged. Archive pages use a plain
 clickable directory tree, with a page for each release directory.
 
@@ -95,7 +96,7 @@ acceptance; existing manifests, reports and receipts remain immutable.
 
 Every nonempty published dataset requires GPS Position measurements that bracket
 all row timestamps, inclusively and without tolerance. Producer exclusions are
-retained locally in `outside_filterDate_gps.geocsv`; this audit file is not uploaded.
+retained locally in `outside_filterDate_gps.csv`; this audit file is not uploaded.
 
 See [publication reports](docs/geocsv/publication-reports.md) for mandatory Recording
 coverage, producer clash verification, schema-5 names and published mapping/diff

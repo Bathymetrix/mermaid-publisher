@@ -24,12 +24,12 @@ class Bundles(unittest.TestCase):
         bundle = publisher.create_bundle(candidate)
         expected = bundle.read_bytes()
         with tarfile.open(bundle, "r:gz") as archive:
-            self.assertEqual(archive.getnames(), ["N0001.geocsv", "P0006.geocsv"])
+            self.assertEqual(archive.getnames(), ["N0001.csv", "P0006.csv"])
             for member in archive:
                 self.assertEqual(archive.extractfile(member).read(), before[member.name])
                 self.assertEqual((member.uid, member.gid, member.mtime, member.mode), (0, 0, 0, 0o644))
                 self.assertEqual((member.uname, member.gname), ("", ""))
-        for path in candidate.glob("*.geocsv"):
+        for path in candidate.glob("*.csv"):
             os.utime(path, (100, 100))
             path.chmod(0o600)
         self.assertEqual(publisher.create_bundle(candidate).read_bytes(), expected)
@@ -42,7 +42,7 @@ class Bundles(unittest.TestCase):
         workflow.Snapshots.add_instrument(self)
         candidate = workflow.Snapshots.create(self, instruments=["P0006"])
         with tarfile.open(publisher.create_bundle(candidate), "r:gz") as archive:
-            self.assertEqual(archive.getnames(), ["P0006.geocsv"])
+            self.assertEqual(archive.getnames(), ["P0006.csv"])
 
     def test_changed_existing_bundle_is_not_replaced(self):
         candidate = workflow.Snapshots.create(self)
@@ -55,8 +55,8 @@ class Bundles(unittest.TestCase):
     def test_member_inventory_and_bytes_checked_against_manifest(self):
         candidate = workflow.Snapshots.create(self)
         manifest = json.loads((candidate / "manifest.json").read_bytes())
-        for name, content in (("P0006.geocsv", b"x" * manifest["files"][0]["size_bytes"]),
-                              ("../P0006.geocsv", b"wrong inventory")):
+        for name, content in (("P0006.csv", b"x" * manifest["files"][0]["size_bytes"]),
+                              ("../P0006.csv", b"wrong inventory")):
             path = self.root / "invalid.tar.gz"
             with tarfile.open(path, "w:gz") as archive:
                 member = tarfile.TarInfo(name)

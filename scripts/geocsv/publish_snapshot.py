@@ -413,7 +413,7 @@ def main():
     parser.add_argument('--allow-metadata-changes', action='store_true',
                         help='explicitly allow edits/deletions relative to previous latest')
     parser.add_argument("--initial-baseline", action="store_true",
-                        help="establish the first supported schema comparison baseline")
+                        help="establish the first comparison baseline under the current publication contract")
     parser.add_argument("--plan", action="store_true", help="read-only local inspection and gate; no uploads or commits")
     parser.add_argument("--record-only", type=Path, metavar="RECEIPT", help="finish local Git recording after successful publication; no network")
     parser.add_argument("--base-url", help="explicit HTTPS testing collection URL")

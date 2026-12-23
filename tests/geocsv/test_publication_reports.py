@@ -44,15 +44,15 @@ class Diffs(unittest.TestCase):
             current = (HEADER + 'a,c\n').encode()
             def manifest(release, content):
                 return {'release_id': release, 'testing_only': True, 'files': [{
-                    'instrument_id': 'P0006', 'filename': 'P0006.geocsv',
+                    'instrument_id': 'P0006', 'filename': 'P0006.csv',
                     'size_bytes': len(content), 'sha256': hashlib.sha256(content).hexdigest(),
                     'provenance': {'source_path': 'serial/geo_DET_REQ.csv'}}]}
             (candidate / 'manifest.json').write_bytes(json_bytes(manifest('2026-01-01T00:00:00.000000Z', current)))
-            (candidate / 'P0006.geocsv').write_bytes(current)
+            (candidate / 'P0006.csv').write_bytes(current)
             report = root / 'report.json'
             report.write_bytes(json_bytes({'instruments': [{'instrument_id': 'P0006', 'coverage': [
                 {'source_line': 11, 'mseed_filenames': ['a.mseed', 'b.mseed']}]}]}))
-            objects = {'manifest.json': json_bytes(manifest(previous_id, previous)), 'P0006.geocsv': previous}
+            objects = {'manifest.json': json_bytes(manifest(previous_id, previous)), 'P0006.csv': previous}
             class Store:
                 def get(self, key):
                     return {'Body': io.BytesIO(objects[key.rsplit('/', 1)[1]])}
@@ -63,8 +63,8 @@ class Diffs(unittest.TestCase):
             files = {name: path.read_bytes() for name, path in paths}
             self.assertIn(b'geocsv_line_number,mseed_filename(s)\n11,a.mseed,b.mseed\n', files['P0006.mapping.csv'])
             self.assertEqual(json.loads(files['comparison.json'])['previous_release_id'], previous_id)
-            objects['P0006.geocsv'] = previous.replace(b'MERMAID GeoCSV v1.0.0-rc3', b'unknown schema')
-            objects['manifest.json'] = json_bytes(manifest(previous_id, objects['P0006.geocsv']))
+            objects['P0006.csv'] = previous.replace(b'MERMAID GeoCSV v1.0.0-rc3', b'unknown schema')
+            objects['manifest.json'] = json_bytes(manifest(previous_id, objects['P0006.csv']))
             with self.assertRaisesRegex(ValueError, 'comparison source requires'):
                 publication_reports(candidate, report, Store(), 'geocsv/testing', previous_id,
                                     allow_metadata_changes=True)

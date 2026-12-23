@@ -164,7 +164,7 @@ class PublicationRecording(unittest.TestCase):
         self.report.parent.mkdir(parents=True)
         self.report.write_bytes(b'{"synthetic_transport_test": true}\r\n')
         self.record()
-        for path in (self.candidate / "P0006.geocsv", self.report):
+        for path in (self.candidate / "P0006.csv", self.report):
             relative = path.resolve().relative_to(self.archive.resolve()).as_posix()
             content = subprocess.run(["git", "-C", str(self.archive), "show", f"HEAD:{relative}"], check=True, capture_output=True).stdout
             self.assertEqual(content, path.read_bytes())
