@@ -62,7 +62,8 @@ and [SAC tutorial](../../../mermaid-geocsv/tutorials/04_write-sac.md) comparison
 Limits are recorded in every report and are not configurable from the CLI.
 Failures do not trigger wider tolerances.
 The one-ULP representation-check pattern is established in the package's
-`tests/test_earthscope_response.py` and its association fixture documentation.
+[real-waveform association tests](../../../mermaid-geocsv/tests/test_associate_real_waveforms.py)
+and its association fixture documentation.
 The independent SAC comparison permits one float32 ULP. Association retains
 its separate strict time/rate thresholds.
 
