@@ -1,7 +1,7 @@
 # GeoCSV publication and download agreement
 
 This is the canonical snapshot, manifest and download contract. The consumer's
-[MERMAID payload schema](../../../mermaid-geocsv/docs/format-spec.md) defines
+[MERMAID payload schema](../../../mermaid-geocsv/reference/format-spec.md) defines
 payload semantics. Automaid writes scientific products; `mermaid-geocsv` owns
 fetch/read/associate and optional SAC station headers; this publisher owns
 snapshot creation, validation, gating, transfer and recording; the site owns

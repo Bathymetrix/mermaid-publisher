@@ -16,7 +16,7 @@ validation report schema 6. Scientific behavior and package defects belong in
 the consumer. Do not duplicate matching/projection logic or widen tolerances.
 
 `docs/geocsv/contract.md` is the canonical publication/download agreement.
-Payload semantics are in `../mermaid-geocsv/docs/format-spec.md`; producer
+Payload semantics are in `../mermaid-geocsv/reference/format-spec.md`; producer
 rules are in `../automaid/docs/geocsv.md`. Keep frozen manifests, reports,
 receipts, baseline fingerprints and original fixture bytes unchanged. They are artifact-bound evidence. Repository version authority is `version`; schema versions are
 independent and imply no tag, release or publication authorization.
