@@ -36,7 +36,7 @@ def create_snapshot(source_root, *args, **kwargs):
     return _create_snapshot(source_root, *args, **kwargs)
 
 
-@unittest.skipIf(geocsv is None, "requires mermaid-geocsv with the ObsPy extra")
+@unittest.skipIf(geocsv is None, "requires mermaid-geocsv, ObsPy and NumPy")
 class ArchiveValidation(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
