@@ -2,7 +2,7 @@
 
 `mermaid-publisher/scripts/geocsv/validate_snapshot.py` orchestrates the public
 `mermaid-geocsv` read → associate(create_sac_header=True) APIs, followed by
-publisher-only export checks and ObsPy writing. Consumer >= 0.35.0 and
+publisher-only export checks and ObsPy writing. Consumer >= 0.36.0 and
 dataset-first MERMAID 1.0.0-rc4 payloads are required. Validation uses Python
 3.11 or newer, the dependencies in [requirements/geocsv.txt](../../requirements/geocsv.txt),
 and original local MiniSEED/SAC inputs. The requirements pin ObsPy for waveform
@@ -71,7 +71,7 @@ its separate strict time/rate thresholds.
 
 | Check | Rule |
 | --- | --- |
-| Strict association | `associate(..., time_tolerance_seconds=0.001, allow_clipped_or_combined=False, create_sac_header=True)` with a required `single_segment` match |
+| Strict association | `associate(..., time_tolerance_seconds=0.001, allow_trimmed_or_merged=False, create_sac_header=True)` with a required `single_segment` match |
 | Rate association | Package's documented floating endpoint test within 0.00001 Hz; measured absolute difference retained diagnostically |
 | Identity | Exported, native MiniSEED and independently read reference SNCL agree |
 | Count | Exported/reference `npts` equal native loaded count exactly |

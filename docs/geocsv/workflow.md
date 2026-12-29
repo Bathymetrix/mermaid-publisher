@@ -106,7 +106,7 @@ under the same ID raises. Do not edit frozen manifests or historical reports.
 The current rc4 writer is automaid 4.13.0. Check
 that all included GeoCSV files declare `1.0.0-rc4` and share one creation
 timestamp. Use the MiniSEED/SAC pairs from that same rebuild, including the
-original source filenames. The publisher requires consumer 0.35.0 or newer and
+original source filenames. The publisher requires consumer 0.36.0 or newer and
 generates report schema 6.
 
 Use an ordinary temporary workspace for a full-corpus check. Supply the

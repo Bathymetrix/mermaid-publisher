@@ -158,8 +158,8 @@ def verify_https(url, expected):
 def require_fetch_consumer():
     """Require the current GeoCSV consumer before any object writes."""
     from mermaid import geocsv
-    if tuple(int(part) for part in geocsv.__version__.split(".")) < (0, 35, 0):
-        raise ValueError("publication requires mermaid-geocsv >= 0.35.0")
+    if tuple(int(part) for part in geocsv.__version__.split(".")) < (0, 36, 0):
+        raise ValueError("publication requires mermaid-geocsv >= 0.36.0")
 
 
 def _transfer_and_verify(candidate, report, store, base_url, *, object_prefix, accepted=None, report_fingerprint=None, before_activation=None, allow_metadata_changes=False, initial_baseline=False):

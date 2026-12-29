@@ -44,7 +44,7 @@ class SACVerification(unittest.TestCase):
         if clipped:
             trace.stats.starttime += trace.stats.delta
             trace.data = trace.data[1:].copy()
-        geocsv.associate(trace, geocsv.read(content), allow_clipped_or_combined=clipped,
+        geocsv.associate(trace, geocsv.read(content), allow_trimmed_or_merged=clipped,
                          create_sac_header=True)
         return trace
 

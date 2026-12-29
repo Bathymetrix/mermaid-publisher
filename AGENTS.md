@@ -9,7 +9,7 @@ implemented data type. Keep its code, tests and documentation under their
 `geocsv/` directories. Add shared infrastructure only after another implemented
 workflow demonstrates the need.
 
-Use public consumer APIs with mermaid-geocsv >= 0.35.0 and the dataset-first payload schema
+Use public consumer APIs with mermaid-geocsv >= 0.36.0 and the dataset-first payload schema
 1.0.0-rc4. Association creates optional SAC station headers; ObsPy writes them.
 The publisher owns final-waveform/export checks in `_verify_sac.py` and
 validation report schema 6. Scientific behavior and package defects belong in

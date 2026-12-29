@@ -335,7 +335,7 @@ class Publication(unittest.TestCase):
             self.assertEqual(release_id, RELEASE)
             return [result]
 
-        self.client = SimpleNamespace(geocsv=SimpleNamespace(__version__="0.35.0", fetch=fetch))
+        self.client = SimpleNamespace(geocsv=SimpleNamespace(__version__="0.36.0", fetch=fetch))
         self.patches = [patch.object(publisher, "verify_https"),
                         patch.dict(sys.modules, {"mermaid": self.client})]
         self.https = self.patches[0].start()
@@ -395,8 +395,8 @@ class Publication(unittest.TestCase):
         self.assertEqual(self.store.writes, [])
 
     def test_old_fetch_consumer_stops_before_remote_writes(self):
-        self.client.geocsv.__version__ = "0.34.0"
-        with self.assertRaisesRegex(ValueError, ">= 0.35.0"):
+        self.client.geocsv.__version__ = "0.35.0"
+        with self.assertRaisesRegex(ValueError, ">= 0.36.0"):
             self.transfer()
         self.assertEqual(self.store.writes, [])
 

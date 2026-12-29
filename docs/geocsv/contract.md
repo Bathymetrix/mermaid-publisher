@@ -9,7 +9,7 @@ read-only hosting. See [workflow](workflow.md) and [SAC verification](sac-verifi
 
 ## Payload and software requirements
 
-Require Python >= 3.11 and consumer >= 0.35.0. Creation and inspection require
+Require Python >= 3.11 and consumer >= 0.36.0. Creation and inspection require
 dataset-first GeoCSV 2.0, the MERMAID 1.0.0-rc4 schema, the first column
 `record_type`, and
 a six-digit UTC `created` value after header padding removal,
@@ -304,6 +304,6 @@ require explicit review. The producer version is in a header comment.
 
 ## Testing payload
 
-Automaid 4.13.0 emits `MERMAID GeoCSV v1.0.0-rc4`. Consumer 0.35.0
-reads this layout and publisher 0.13.0 validates it with report schema 6.
+Automaid 4.13.0 emits `MERMAID GeoCSV v1.0.0-rc4`. Consumer 0.36.0
+reads this layout and publisher 0.14.0 validates it with report schema 6.
 Use a fresh candidate and report for the completed rebuild.

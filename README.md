@@ -19,7 +19,7 @@ python -B -m unittest discover -s tests -v
 ```
 
 Activate `.venv` in each new shell session before running publisher commands.
-Python >= 3.11 and mermaid-geocsv >= 0.35.0 are required.
+Python >= 3.11 and mermaid-geocsv >= 0.36.0 are required.
 [The publisher requirements](requirements/geocsv.txt) pin ObsPy for validation.
 Python 3.12 is the documented full-suite setup. The workflow uses dataset-first
 MERMAID GeoCSV 1.0.0-rc4. Repository version authority is `version`. Schema 6
