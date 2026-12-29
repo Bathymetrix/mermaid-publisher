@@ -26,7 +26,7 @@ COMPONENT = "2026-10-21T22-48-33.277000Z"
 
 def geocsv(instrument="P0006", created=RELEASE, note=""):
     header = HEADER.replace("2026-10-29T00:00:00.000000Z", created)
-    header = header.replace("type,measured_time", note + "type,measured_time")
+    header = header.replace("record_type,measured_time", note + "record_type,measured_time")
     return (header +
             f"gps,2020-01-01T00:00:00.000000Z,,MH,{instrument},,,,12,-150,,,,,,,,,,,synthetic.LOG\n").encode()
 
@@ -93,17 +93,23 @@ class Snapshots(unittest.TestCase):
             self.create()
 
     def test_creation_requires_schema_declaration_including_recordless_sources(self):
-        schema = b"# schema: MERMAID GeoCSV v1.0.0-rc3\n"
+        schema = b"# schema: MERMAID GeoCSV v1.0.0-rc4\n"
         for content in (geocsv(), HEADER.encode()):
             for invalid in (content.replace(schema, b""),
                             content.replace(schema, b"# schema: unrecognized format\n"),
-                            content.replace(schema, b"# schema: MERMAID GeoCSV v1.0.0-rc2\n"),
+                            content.replace(schema, b"# schema: MERMAID GeoCSV v1.0.0-rc3\n"),
                             content.replace(schema, schema + schema),
                             b"#description: misplaced schema\n" + content):
                 with self.subTest(content=invalid), self.assertRaisesRegex(ValueError, "schema"):
                     self.file.write_bytes(invalid)
                     self.create()
         self.assertFalse((self.workspace / "testing/snapshots").exists())
+
+    def test_creation_requires_record_type_including_recordless_sources(self):
+        for content in (geocsv(), HEADER.encode()):
+            with self.subTest(content=content), self.assertRaisesRegex(ValueError, "record_type"):
+                self.file.write_bytes(content.replace(b"\nrecord_type,", b"\ntype,", 1))
+                self.create()
 
     def test_payload_created_requires_exact_six_digit_declaration(self):
         for value in (RELEASE.replace(".277000", ""), RELEASE.replace(".277000", ".277"),
@@ -122,7 +128,7 @@ class Snapshots(unittest.TestCase):
     def test_candidate_schema_rechecked_even_with_matching_hash(self):
         candidate = self.create()
         payload = candidate / "P0006.csv"
-        payload.write_bytes(payload.read_bytes().replace(b"schema: MERMAID GeoCSV v1.0.0-rc3", b"schema: unrecognized format"))
+        payload.write_bytes(payload.read_bytes().replace(b"schema: MERMAID GeoCSV v1.0.0-rc4", b"schema: unrecognized format"))
         manifest = json.loads((candidate / "manifest.json").read_bytes())
         size, checksum = fingerprint(payload)
         manifest["files"][0].update(size_bytes=size, sha256=checksum)
@@ -329,7 +335,7 @@ class Publication(unittest.TestCase):
             self.assertEqual(release_id, RELEASE)
             return [result]
 
-        self.client = SimpleNamespace(geocsv=SimpleNamespace(__version__="0.34.0", fetch=fetch))
+        self.client = SimpleNamespace(geocsv=SimpleNamespace(__version__="0.35.0", fetch=fetch))
         self.patches = [patch.object(publisher, "verify_https"),
                         patch.dict(sys.modules, {"mermaid": self.client})]
         self.https = self.patches[0].start()
@@ -349,10 +355,25 @@ class Publication(unittest.TestCase):
             "release_id": previous, "testing_only": True,
             "manifest": f"releases/{previous_component}/manifest.json",
         })
-        historical = {previous_prefix + "P0006.geocsv": b"# schema: MERMAID GeoCSV v1.0.0-rc2\n"}
+        rc3 = geocsv(created=previous).replace(b"v1.0.0-rc4\n", b"v1.0.0-rc3\n")
+        rc3 = rc3.replace(b"\nrecord_type,", b"\ntype,", 1)
+        historical = {
+            previous_prefix + "P0006.csv": rc3,
+            previous_prefix + "manifest.json": json_bytes({
+                "release_id": previous, "testing_only": True,
+                "files": [{
+                    "instrument_id": "P0006", "filename": "P0006.csv",
+                    "size_bytes": len(rc3), "sha256": hashlib.sha256(rc3).hexdigest(),
+                    "provenance": {},
+                }],
+            }),
+        }
         self.store.data.update(historical)
-        self.store.fail_on = f"geocsv/testing/releases/{COMPONENT}/P0006.csv"
         old_latest = self.store.data[latest]
+        with self.assertRaisesRegex(ValueError, "comparison source requires.*rc4"):
+            self.transfer()
+        self.assertEqual(self.store.writes, [])
+        self.store.fail_on = f"geocsv/testing/releases/{COMPONENT}/P0006.csv"
         with self.assertRaisesRegex(OSError, "interrupted upload"):
             self.transfer(initial_baseline=True)
         self.assertEqual(self.store.data[latest], old_latest)
@@ -374,8 +395,8 @@ class Publication(unittest.TestCase):
         self.assertEqual(self.store.writes, [])
 
     def test_old_fetch_consumer_stops_before_remote_writes(self):
-        self.client.geocsv.__version__ = "0.33.0"
-        with self.assertRaisesRegex(ValueError, ">= 0.34.0"):
+        self.client.geocsv.__version__ = "0.34.0"
+        with self.assertRaisesRegex(ValueError, ">= 0.35.0"):
             self.transfer()
         self.assertEqual(self.store.writes, [])
 

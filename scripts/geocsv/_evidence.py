@@ -6,7 +6,7 @@ from inspect_snapshot import fingerprint, read_json
 
 
 def waveform_rows(table):
-    return table.loc[table['type'].eq('waveform')]
+    return table.loc[table['record_type'].eq('waveform')]
 
 
 def check_gps_bounds(tables):
@@ -14,7 +14,7 @@ def check_gps_bounds(tables):
     for table in tables:
         if table.empty:
             continue
-        gps_times = table.loc[table['type'].eq('gps'), 'measured_time']
+        gps_times = table.loc[table['record_type'].eq('gps'), 'measured_time']
         times = table.measured_time.fillna(table.derived_time)
         if gps_times.empty:
             raise ValueError('nonempty GeoCSV requires GPS measurements for time bounds')

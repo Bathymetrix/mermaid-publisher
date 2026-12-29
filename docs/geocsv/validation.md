@@ -2,8 +2,8 @@
 
 `mermaid-publisher/scripts/geocsv/validate_snapshot.py` orchestrates the public
 `mermaid-geocsv` read → associate(create_sac_header=True) APIs, followed by
-publisher-only export checks and ObsPy writing. Consumer >= 0.34.0 and
-dataset-first MERMAID 1.0.0-rc3 payloads are required. Validation uses Python
+publisher-only export checks and ObsPy writing. Consumer >= 0.35.0 and
+dataset-first MERMAID 1.0.0-rc4 payloads are required. Validation uses Python
 3.11 or newer, the dependencies in [requirements/geocsv.txt](../../requirements/geocsv.txt),
 and original local MiniSEED/SAC inputs. The requirements pin ObsPy for waveform
 validation and SAC export.

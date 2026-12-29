@@ -1,5 +1,5 @@
 # Scientific validation and publication transport dependencies.
-mermaid-geocsv>=0.34.0
+mermaid-geocsv>=0.35.0
 numpy==2.5.3
 pandas==3.0.6
 obspy==1.5.1

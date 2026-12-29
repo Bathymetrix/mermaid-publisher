@@ -87,7 +87,7 @@ class ArchiveValidation(unittest.TestCase):
         self.assertFalse(list(self.report_path.parent.glob("sac-exports-*")))
         self.assertNotIn(str(self.root), self.report_path.read_text())
 
-    def test_rc3_snapshot_validates_source_times_and_undefined_export_elevation(self):
+    def test_rc4_snapshot_validates_source_times_and_undefined_export_elevation(self):
         report = self.validate()
         self.assertEqual(report["status"], "passed", report["failures"])
         self.assertEqual(report["instruments"][0]["coverage"][0]["source_index"], 0)

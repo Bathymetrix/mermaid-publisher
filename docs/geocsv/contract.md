@@ -9,12 +9,13 @@ read-only hosting. See [workflow](workflow.md) and [SAC verification](sac-verifi
 
 ## Payload and software requirements
 
-Require Python >= 3.11 and consumer >= 0.34.0. Creation and inspection require
-dataset-first GeoCSV 2.0, the MERMAID 1.0.0-rc3 schema and
+Require Python >= 3.11 and consumer >= 0.35.0. Creation and inspection require
+dataset-first GeoCSV 2.0, the MERMAID 1.0.0-rc4 schema, the first column
+`record_type`, and
 a six-digit UTC `created` value after header padding removal,
 including recordless sources. Repeated schema declarations and comments after
 the column header raise; quoted multiline continuations remain CSV data.
-Full parsing and scientific association belong to the consumer. Rc3 coverage
+Full parsing and scientific association belong to the consumer. Rc4 coverage
 selects `waveform` rows and uses `derived_time` for matching, with `gps`
 `measured_time` bounding both time columns. The export leaves SAC elevation
 undefined.
@@ -296,13 +297,13 @@ to bracket every row of each nonempty dataset, with inclusive bounds and no
 time tolerance. Missing GPS or an out-of-span row blocks publication. This is
 a publication policy, not a consumer parsing or interpolation rule.
 
-Snapshot diffs compare exact rc3 CSV records. The first publication under the
-current `.csv` contract uses `--initial-baseline` to establish its comparison
+Snapshot diffs compare exact rc4 CSV records. The first rc4 publication
+uses `--initial-baseline` to establish its comparison
 baseline while preserving prior snapshots and conditionally activating latest. Data edits and deletions
 require explicit review. The producer version is in a header comment.
 
 ## Testing payload
 
-Automaid 4.12.1 emits `MERMAID GeoCSV v1.0.0-rc3`. Consumer 0.34.0
-reads this layout and publisher 0.12.0 validates it with report schema 6.
+Automaid 4.13.0 emits `MERMAID GeoCSV v1.0.0-rc4`. Consumer 0.35.0
+reads this layout and publisher 0.13.0 validates it with report schema 6.
 Use a fresh candidate and report for the completed rebuild.

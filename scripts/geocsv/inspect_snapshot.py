@@ -52,11 +52,11 @@ def fingerprint(path):
     return size, checksum.hexdigest()
 
 
-PAYLOAD_SCHEMA = "MERMAID GeoCSV v1.0.0-rc3"
+PAYLOAD_SCHEMA = "MERMAID GeoCSV v1.0.0-rc4"
 
 
 def inspect_source_geocsv(path, instrument_id):
-    """Require rc3 identity; leave full parsing to the consumer validator."""
+    """Require rc4 identity; leave full parsing to the consumer validator."""
     created = []
     schema_seen = False
     station_index = None
@@ -93,6 +93,8 @@ def inspect_source_geocsv(path, instrument_id):
             # csv.reader consumes any continuation lines in a quoted record.
             row = next(csv.reader(itertools.chain([line], lines), strict=True))
             if station_index is None:
+                if not row or row[0] != "record_type":
+                    raise ValueError(f"{path}: schema requires record_type as the first column")
                 if row.count("station") != 1:
                     raise ValueError(f"{path}: requires one station column")
                 width = len(row)
