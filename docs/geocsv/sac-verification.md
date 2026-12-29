@@ -1,7 +1,7 @@
 # SAC export verification
 
 The consumer owns association and station projection. The publisher verifies
-the final waveform and scratch SAC export using consumer >= 0.31.0 and
+the final waveform and scratch SAC export using consumer >= 0.34.0 and
 ObsPy writing. Rc2 waveform `derived_time` is already corrected. Rc2 leaves
 SAC elevation undefined. Known blank location retains its two source spaces.
 

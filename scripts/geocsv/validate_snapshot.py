@@ -89,8 +89,8 @@ def validate_snapshot(candidate, source_root, report_path, *, batch_size=128, pr
         raise RuntimeError("full-archive validation requires Python 3.11+")
     from mermaid import geocsv
     from obspy import Stream, read as read_waveforms
-    if tuple(int(part) for part in geocsv.__version__.split('.')) < (0, 31, 0):
-        raise RuntimeError("snapshot validation requires mermaid-geocsv >= 0.31.0")
+    if tuple(int(part) for part in geocsv.__version__.split('.')) < (0, 34, 0):
+        raise RuntimeError("snapshot validation requires mermaid-geocsv >= 0.34.0")
 
     if type(batch_size) is not int or batch_size < 1:
         raise ValueError("batch_size must be a positive integer")
@@ -184,8 +184,9 @@ def validate_snapshot(candidate, source_root, report_path, *, batch_size=128, pr
                 if loaded:
                     try:
                         geocsv.associate(Stream([trace for _, trace in loaded]), tables,
-                                         time_tolerance=LIMITS["association_time_seconds"],
-                                         allow_first_segment=False, create_sac_header=True)
+                                         time_tolerance_seconds=LIMITS["association_time_seconds"],
+                                         allow_clipped_or_combined=LIMITS["allow_first_segment"],
+                                         create_sac_header=True)
                     except Exception as exc:
                         # The public API is transactional. A failed batch has no accepted associations.
                         for pair, _ in loaded:

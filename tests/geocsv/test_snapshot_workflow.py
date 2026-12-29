@@ -324,7 +324,12 @@ class Publication(unittest.TestCase):
         self.store = MemoryStore()
         manifest_bytes = (self.candidate / "manifest.json").read_bytes()
         result = SimpleNamespace(provenance=SimpleNamespace(instrument_id="P0006", manifest=manifest_bytes))
-        self.client = SimpleNamespace(geocsv=SimpleNamespace(__version__="0.31.0", fetch=lambda **kwargs: [result]))
+
+        def fetch(*, base_url, release_id, output_dir):
+            self.assertEqual(release_id, RELEASE)
+            return [result]
+
+        self.client = SimpleNamespace(geocsv=SimpleNamespace(__version__="0.34.0", fetch=fetch))
         self.patches = [patch.object(publisher, "verify_https"),
                         patch.dict(sys.modules, {"mermaid": self.client})]
         self.https = self.patches[0].start()
@@ -369,8 +374,8 @@ class Publication(unittest.TestCase):
         self.assertEqual(self.store.writes, [])
 
     def test_old_fetch_consumer_stops_before_remote_writes(self):
-        self.client.geocsv.__version__ = "0.0.0"
-        with self.assertRaisesRegex(ValueError, ">= 0.31.0"):
+        self.client.geocsv.__version__ = "0.33.0"
+        with self.assertRaisesRegex(ValueError, ">= 0.34.0"):
             self.transfer()
         self.assertEqual(self.store.writes, [])
 

@@ -19,7 +19,7 @@ CHECKS = (
 LIMITS = {
     "association_time_seconds": 0.001,
     "association_rate_hz": 0.00001,
-    "allow_first_segment": False,
+    "allow_first_segment": False,  # Schema 6 key for allow_clipped_or_combined.
     "coordinate_decimal_half_unit_degrees": 0.5e-6,
     "coordinate_reference_float32_spacings": 1,
     "sac_start_comparison_ns": 1000,

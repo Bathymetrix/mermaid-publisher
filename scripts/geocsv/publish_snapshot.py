@@ -158,8 +158,8 @@ def verify_https(url, expected):
 def require_fetch_consumer():
     """Require the current GeoCSV consumer before any object writes."""
     from mermaid import geocsv
-    if tuple(int(part) for part in geocsv.__version__.split(".")) < (0, 31, 0):
-        raise ValueError("publication requires mermaid-geocsv >= 0.31.0")
+    if tuple(int(part) for part in geocsv.__version__.split(".")) < (0, 34, 0):
+        raise ValueError("publication requires mermaid-geocsv >= 0.34.0")
 
 
 def _transfer_and_verify(candidate, report, store, base_url, *, object_prefix, accepted=None, report_fingerprint=None, before_activation=None, allow_metadata_changes=False, initial_baseline=False):
@@ -220,7 +220,7 @@ def _transfer_and_verify(candidate, report, store, base_url, *, object_prefix, a
     for name, path in paths:
         verify_https(f"{base_url}releases/{component}/{name}", fingerprint(path))
     with tempfile.TemporaryDirectory(prefix="fetch-check-") as output:
-        results = geocsv.fetch(base_url=base_url, release=release, output_dir=output)
+        results = geocsv.fetch(base_url=base_url, release_id=release, output_dir=output)
         if {item.provenance.instrument_id for item in results} != {entry["instrument_id"] for entry in manifest["files"]}:
             raise ValueError("pinned fetch returned a different inventory")
         if any(item.provenance.manifest != (candidate / "manifest.json").read_bytes() for item in results):

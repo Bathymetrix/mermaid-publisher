@@ -1,6 +1,6 @@
 # Publication evidence and snapshot changes
 
-Publisher >= 0.10.0 requires consumer >= 0.31.0 and validation report schema 6
+Publisher >= 0.12.0 requires consumer >= 0.34.0 and validation report schema 6
 for dataset-first payloads in the MERMAID rc3 schema. Historical evidence
 is immutable. Every candidate requires matching fresh acceptance; acceptance
 does not authorize uploads or production.
